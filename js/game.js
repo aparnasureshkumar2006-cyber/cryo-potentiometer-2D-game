@@ -198,10 +198,8 @@ function update(dt) {
   holdTime = allAligned ? holdTime + dt : Math.max(0, holdTime - dt * 2);
 
   if (screen === 'play' && holdTime >= levelDef.hold) {
-    if (currentLevel + 1 < LEVELS.length) {
-      cfg.prog = Math.max(cfg.prog, currentLevel + 1);
-      saveConfig();
-    }
+    cfg.prog = Math.max(cfg.prog, currentLevel + 1);
+    saveConfig();
     screen = currentLevel === LEVELS.length - 1 ? 'done' : 'win';
     window.CryoAudio.playWinFanfare();
   }
