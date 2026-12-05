@@ -24,6 +24,7 @@ const cfg = {
   bright: 100,
   sens: 100,
   muted: false,
+  theme: 'auto',
   stars: {},
   bestTime: {}
 };
@@ -33,6 +34,7 @@ try {
 } catch (e) {}
 if (!cfg.stars || typeof cfg.stars !== 'object') cfg.stars = {};
 if (!cfg.bestTime || typeof cfg.bestTime !== 'object') cfg.bestTime = {};
+if (!['auto', 'dark', 'light'].includes(cfg.theme)) cfg.theme = 'auto';
 
 function saveConfig() {
   try {
@@ -42,6 +44,14 @@ function saveConfig() {
 
 function applyBrightness() {
   canvas.style.filter = 'brightness(' + cfg.bright + '%)';
+}
+
+function applyTheme() {
+  if (cfg.theme === 'auto') {
+    document.documentElement.removeAttribute('data-theme');
+  } else {
+    document.documentElement.setAttribute('data-theme', cfg.theme);
+  }
 }
 
 function syncMuteButton() {
@@ -454,25 +464,38 @@ function drawMenu() {
     LEVELS.forEach((levelDef, idx) => drawLevelCard(idx, levelDef));
     drawButton('Back', W / 2, twoRows ? 378 : 365, () => go('main'), 160, 40);
   } else if (screen === 'settings') {
-    drawText('Settings', W / 2, 85, 30, '#e6f4fa', 'center');
-    drawSlider('Brightness', 150, 'bright', 50, 150, 5, (v) => v + '%');
-    drawSlider('Key sensitivity', 210, 'sens', 50, 200, 10, (v) => v + '%');
+    drawText('Settings', W / 2, 66, 28, '#e6f4fa', 'center');
+    drawSlider('Brightness', 124, 'bright', 50, 150, 5, (v) => v + '%');
+    drawSlider('Key sensitivity', 176, 'sens', 50, 200, 10, (v) => v + '%');
+    drawButton(
+      'Theme: ' + cfg.theme,
+      W / 2,
+      216,
+      () => {
+        const order = ['auto', 'dark', 'light'];
+        cfg.theme = order[(order.indexOf(cfg.theme) + 1) % order.length];
+        applyTheme();
+        saveConfig();
+      },
+      260,
+      40
+    );
     drawButton(
       'Sound: ' + (cfg.muted ? 'off' : 'on'),
       W / 2,
-      250,
+      264,
       () => {
         cfg.muted = !cfg.muted;
         syncMuteButton();
         saveConfig();
       },
       260,
-      44
+      40
     );
     drawButton(
       'Reset progress',
       W / 2,
-      306,
+      312,
       () => {
         cfg.prog = 0;
         cfg.stars = {};
@@ -481,18 +504,18 @@ function drawMenu() {
         menuNote = 'Progress reset. Only Level 1 is unlocked.';
       },
       260,
-      44
+      40
     );
     drawButton(
       'Back',
       W / 2,
-      362,
+      364,
       () => {
         saveConfig();
         go('main');
       },
       160,
-      42
+      40
     );
   } else {
     drawText('Thanks for playing', W / 2, 200, 34, '#e6f4fa', 'center');
@@ -899,6 +922,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 applyBrightness();
+applyTheme();
 syncMuteButton();
 
 let lastFrameTime = performance.now();
