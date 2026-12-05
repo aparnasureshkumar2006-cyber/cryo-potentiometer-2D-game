@@ -419,14 +419,35 @@ function exitGame() {
   } catch (e) {}
 }
 
+function isMenuScreen(s) {
+  return s === 'main' || s === 'levels' || s === 'settings' || s === 'guide';
+}
+
 function drawMenu() {
   uiItems = [];
   if (screen === 'main') {
-    drawText('G1253', W / 2, 95, 15, '#8ea6b6', 'center');
-    drawText('Cryo Potentiometer', W / 2, 140, 40, '#e6f4fa', 'center');
-    drawButton('Play', W / 2, 185, () => go('levels'));
-    drawButton('Settings', W / 2, 247, () => go('settings'));
-    drawButton('Exit', W / 2, 309, exitGame);
+    drawText('G1253', W / 2, 72, 15, '#8ea6b6', 'center');
+    drawText('Cryo Potentiometer', W / 2, 114, 38, '#e6f4fa', 'center');
+    drawButton('Play', W / 2, 152, () => go('levels'), 260, 44);
+    drawButton('How to Play', W / 2, 206, () => go('guide'), 260, 44);
+    drawButton('Settings', W / 2, 260, () => go('settings'), 260, 44);
+    drawButton('Exit', W / 2, 314, exitGame, 260, 44);
+  } else if (screen === 'guide') {
+    drawText('How to Play', W / 2, 66, 28, '#e6f4fa', 'center');
+    drawRoundRect(70, 88, 660, 260, 14, '#0e2735', '#3b6b80');
+    const tips = [
+      ['1. Split 12 V', 'Slide each wiper to balance Motor A + Motor B = 12 V in the green target zone.', '#5affaa'],
+      ['2. Time Barriers', 'Cyan is safe to cross, blinking Amber warns of closure, Red blocks & damages (-12%).', '#ffb020'],
+      ['3. Dodging Cracks', 'Dim frost fractures are dormant; glowing white fractures shatter integrity (-15%).', '#bfefff'],
+      ['4. Hold to Lock', 'Keep every lane aligned simultaneously until the bottom Lock bar fills completely.', '#35e0f0'],
+      ['5. Controls', 'Drag or A/D (Left/Right) to move, Shift for precision, Tab or Up/Down for lanes.', '#e6f4fa']
+    ];
+    tips.forEach((tip, i) => {
+      const ty = 120 + i * 46;
+      drawText(tip[0], 96, ty, 15, tip[2], 'left');
+      drawText(tip[1], 96, ty + 18, 13, '#b8d0de', 'left');
+    });
+    drawButton('Back', W / 2, 368, () => go('main'), 160, 42);
   } else if (screen === 'levels') {
     const twoRows = LEVELS.length > 3;
     drawText('Select a vault', W / 2, twoRows ? 64 : 90, 28, '#e6f4fa', 'center');
@@ -726,7 +747,7 @@ addEventListener('keydown', (e) => {
     return;
   }
 
-  if (screen === 'main' || screen === 'levels' || screen === 'settings') {
+  if (isMenuScreen(screen)) {
     const item = uiItems[focusIndex];
     if (k === 'ArrowDown' || (k === 'ArrowRight' && screen !== 'settings')) {
       focusIndex = (focusIndex + 1) % uiItems.length;
@@ -801,7 +822,7 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
 
-  if (screen === 'main' || screen === 'levels' || screen === 'settings') {
+  if (isMenuScreen(screen)) {
     const idx = uiItems.findIndex(
       (u) => q.x >= u.x && q.x <= u.x + u.w && q.y >= u.y && q.y <= u.y + u.h
     );
