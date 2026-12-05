@@ -55,8 +55,16 @@ function applyTheme() {
 }
 
 function syncMuteButton() {
-  document.getElementById('mt').textContent = 'Sound: ' + (cfg.muted ? 'off' : 'on');
+  const mt = document.getElementById('mt');
+  mt.textContent = 'Sound: ' + (cfg.muted ? 'off' : 'on');
+  mt.setAttribute('aria-pressed', String(cfg.muted));
   window.CryoAudio.setMuted(cfg.muted);
+}
+
+function syncPauseButton() {
+  const ps = document.getElementById('ps');
+  ps.textContent = paused ? 'Resume' : 'Pause';
+  ps.setAttribute('aria-pressed', String(paused));
 }
 
 let currentLevel = 0;
@@ -97,6 +105,7 @@ function go(nextScreen) {
   menuNote = '';
   paused = false;
   isDragging = false;
+  syncPauseButton();
 }
 
 function startLevel(index) {
@@ -114,6 +123,7 @@ function startLevel(index) {
   screen = 'play';
   paused = false;
   isDragging = false;
+  syncPauseButton();
   window.CryoParticles.clear();
 }
 
@@ -743,6 +753,7 @@ function drawFrame() {
 function handleAction() {
   if (paused) {
     paused = false;
+    syncPauseButton();
     return;
   }
   if (screen === 'win') startLevel(currentLevel + 1);
@@ -757,7 +768,10 @@ function restartLevel() {
 }
 
 function togglePause() {
-  if (screen === 'play') paused = !paused;
+  if (screen === 'play') {
+    paused = !paused;
+    syncPauseButton();
+  }
 }
 
 addEventListener('keydown', (e) => {
@@ -809,6 +823,12 @@ addEventListener('keydown', (e) => {
   else if (k === ' ' || k === 'Enter') {
     e.preventDefault();
     handleAction();
+  } else if (screen === 'play' && (k === '1' || k === '2' || k === '3')) {
+    const idx = Number(k) - 1;
+    if (idx < lanes.length && idx !== selectedLane) {
+      selectedLane = idx;
+      window.CryoAudio.playLaneSwitch();
+    }
   } else if (
     screen === 'play' &&
     (k === 'Tab' || k === 'ArrowDown' || k === 'ArrowUp' || k === 'w' || k === 's')
@@ -918,7 +938,10 @@ document.getElementById('mt').onclick = () => {
 };
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && screen === 'play') paused = true;
+  if (document.hidden && screen === 'play') {
+    paused = true;
+    syncPauseButton();
+  }
 });
 
 applyBrightness();

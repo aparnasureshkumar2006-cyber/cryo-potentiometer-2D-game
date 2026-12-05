@@ -8,14 +8,14 @@
 </head>
 <body>
   <div id="wrap">
-    <canvas id="c" width="800" height="450" tabindex="0"></canvas>
-    <p>In play: drag or ←/→ (A/D) to move the wiper, Shift for fine control, Tab or ↑/↓ to switch lane, P pause, Esc menu, R restart.</p>
+    <canvas id="c" width="800" height="450" tabindex="0" aria-label="Cryo Potentiometer game canvas"></canvas>
+    <p>In play: drag or ←/→ (A/D) to move the wiper, Shift for fine control, Tab, ↑/↓, or 1–3 to switch lane, P pause, Esc menu, R restart.</p>
     <div class="controls">
       <button id="mn">Main menu</button>
       <button id="rs">Restart level</button>
-      <button id="ps">Pause</button>
+      <button id="ps" aria-pressed="false">Pause</button>
       <button id="fs">Fullscreen</button>
-      <button id="mt">Sound: on</button>
+      <button id="mt" aria-pressed="false">Sound: on</button>
     </div>
   </div>
   <script defer src="js/levels.js"></script>
