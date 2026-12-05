@@ -1,24 +1,106 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>G1253: Cryo Potentiometer</title>
-<style>
-:root{--bg:#dfeaf1;--fg:#0c1a24;--mut:#46596a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#050d14;--fg:#e6f4fa;--mut:#8ea6b6;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#050d14;--fg:#e6f4fa;--mut:#8ea6b6;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 "Trebuchet MS","Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:12px}
-#wrap{width:100%;max-width:900px}
-canvas{width:100%;height:auto;display:block;border-radius:10px;touch-action:none;background:#07131c}
-canvas:fullscreen{width:100vw;height:100vh;object-fit:contain;border-radius:0}
-p{color:var(--mut);margin:10px 2px}
-button{font:inherit;padding:8px 16px;margin:4px 6px 0 0;border-radius:8px;border:1px solid var(--mut);background:transparent;color:var(--fg);cursor:pointer}
-button:focus-visible,canvas:focus-visible{outline:2px solid #35e0f0;outline-offset:2px}
-</style></head><body><div id="wrap">
-<canvas id="c" width="800" height="450" tabindex="0"></canvas>
-<p>In play: drag or ←/→ (A/D) to move the wiper, Shift for fine control, Tab or ↑/↓ to switch lane, P pause, Esc menu, R restart.</p>
-<button id="mn">Main menu</button><button id="rs">Restart level</button><button id="ps">Pause</button><button id="fs">Fullscreen</button><button id="mt">Sound: on</button>
-</div>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>G1253: Cryo Potentiometer</title>
+  <style>
+    :root {
+      --bg: #dfeaf1;
+      --fg: #0c1a24;
+      --mut: #46596a;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #050d14;
+        --fg: #e6f4fa;
+        --mut: #8ea6b6;
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #050d14;
+      --fg: #e6f4fa;
+      --mut: #8ea6b6;
+      color-scheme: dark;
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 15px/1.45 "Trebuchet MS", "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+    }
+
+    #wrap {
+      width: 100%;
+      max-width: 900px;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      touch-action: none;
+      background: #07131c;
+    }
+
+    canvas:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      object-fit: contain;
+      border-radius: 0;
+    }
+
+    p {
+      color: var(--mut);
+      margin: 10px 2px;
+    }
+
+    button {
+      font: inherit;
+      padding: 8px 16px;
+      margin: 4px 6px 0 0;
+      border-radius: 8px;
+      border: 1px solid var(--mut);
+      background: transparent;
+      color: var(--fg);
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    canvas:focus-visible {
+      outline: 2px solid #35e0f0;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <canvas id="c" width="800" height="450" tabindex="0"></canvas>
+    <p>In play: drag or ←/→ (A/D) to move the wiper, Shift for fine control, Tab or ↑/↓ to switch lane, P pause, Esc menu, R restart.</p>
+    <div class="controls">
+      <button id="mn">Main menu</button>
+      <button id="rs">Restart level</button>
+      <button id="ps">Pause</button>
+      <button id="fs">Fullscreen</button>
+      <button id="mt">Sound: on</button>
+    </div>
+  </div>
 <script>
 const cv=document.getElementById('c'),x=cv.getContext('2d'),W=800,H=450,X0=130,X1=670,V=12,PR=.012;
 const COL={cyan:'#35e0f0',amber:'#ffb020',red:'#ff4757'},F='"Trebuchet MS","Segoe UI",sans-serif';
