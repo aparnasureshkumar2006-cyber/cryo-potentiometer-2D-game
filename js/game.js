@@ -127,13 +127,21 @@ function startLevel(index) {
   window.CryoParticles.clear();
 }
 
-function getBarrierPhase(barrier, levelDef) {
+function getBarrierPhaseInfo(barrier, levelDef) {
   const [cyanDur, amberDur, redDur] = levelDef.cyc;
   const total = cyanDur + amberDur + redDur;
   const phaseTime = (elapsed + barrier.o) % total;
-  if (phaseTime < cyanDur) return 'cyan';
-  if (phaseTime < cyanDur + amberDur) return 'amber';
-  return 'red';
+  if (phaseTime < cyanDur) {
+    return { phase: 'cyan', remainingRatio: 1 - phaseTime / cyanDur };
+  }
+  if (phaseTime < cyanDur + amberDur) {
+    return { phase: 'amber', remainingRatio: 1 - (phaseTime - cyanDur) / amberDur };
+  }
+  return { phase: 'red', remainingRatio: 1 - (phaseTime - cyanDur - amberDur) / redDur };
+}
+
+function getBarrierPhase(barrier, levelDef) {
+  return getBarrierPhaseInfo(barrier, levelDef).phase;
 }
 
 function isCrackActive(crack, levelDef) {
@@ -554,15 +562,33 @@ function drawGame() {
     const voltsB = TOTAL_VOLTS * (1 - lane.p);
     const aligned = Math.abs(lane.p - lane.target) < lane.tol;
 
-    if (lanes.length > 1 && idx === selectedLane) {
+    if (lanes.length > 1) {
+      if (idx === selectedLane) {
+        drawRoundRect(
+          TRACK_X0 - 96,
+          y - (compact ? 46 : 62),
+          TRACK_X1 - TRACK_X0 + 192,
+          compact ? 104 : 124,
+          12,
+          null,
+          '#35e0f0'
+        );
+      }
       drawRoundRect(
-        TRACK_X0 - 96,
-        y - (compact ? 46 : 62),
-        TRACK_X1 - TRACK_X0 + 192,
-        compact ? 104 : 124,
+        TRACK_X0 - 92,
+        y - (compact ? 42 : 58),
+        20,
+        18,
+        4,
+        idx === selectedLane ? '#35e0f0' : '#12303f'
+      );
+      drawText(
+        String(idx + 1),
+        TRACK_X0 - 82,
+        y - (compact ? 29 : 45),
         12,
-        null,
-        '#35e0f0'
+        idx === selectedLane ? '#050d14' : '#8ea6b6',
+        'center'
       );
     }
 
@@ -607,7 +633,7 @@ function drawGame() {
     }
 
     lane.bars.forEach((bar) => {
-      const phase = getBarrierPhase(bar, levelDef);
+      const { phase, remainingRatio } = getBarrierPhaseInfo(bar, levelDef);
       const visible = phase !== 'amber' || Math.floor(elapsed * 6) % 2;
       const barX = posToX(bar.p - bar.w / 2);
       const barW = posToX(bar.p + bar.w / 2) - barX;
@@ -619,6 +645,7 @@ function drawGame() {
       if (phase === 'cyan') {
         drawRoundRect(barX, y - barHalfH, barW, barHalfH * 2, 5, null, COLORS.cyan);
       }
+      drawRoundRect(barX, y - barHalfH - 6, barW * remainingRatio, 3, 1.5, COLORS[phase]);
     });
 
     lane.cr.forEach((crack) => {
