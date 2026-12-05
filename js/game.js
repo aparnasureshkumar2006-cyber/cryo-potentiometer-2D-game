@@ -252,12 +252,17 @@ function drawRoundRect(x, y, w, h, r, fill, stroke) {
   }
 }
 
-function drawMotor(cx, cy, volts, name) {
+function drawMotor(cx, cy, volts, name, aligned) {
   ctx.save();
   ctx.translate(cx, cy);
-  drawRoundRect(-26, -26, 52, 52, 26, '#0e2735', '#35e0f0');
+  if (aligned) {
+    ctx.shadowColor = '#5affaa';
+    ctx.shadowBlur = 12;
+  }
+  drawRoundRect(-26, -26, 52, 52, 26, '#0e2735', aligned ? '#5affaa' : '#35e0f0');
+  ctx.shadowBlur = 0;
   ctx.rotate(spinAngle * volts * 0.9);
-  ctx.strokeStyle = '#9fe8f2';
+  ctx.strokeStyle = aligned ? '#b6ffdc' : '#9fe8f2';
   ctx.lineWidth = 3;
   for (let i = 0; i < 3; i++) {
     ctx.rotate((Math.PI * 2) / 3);
@@ -267,7 +272,7 @@ function drawMotor(cx, cy, volts, name) {
     ctx.stroke();
   }
   ctx.restore();
-  drawText(name + ' ' + volts.toFixed(1) + ' V', cx, cy + 46, 14, '#e6f4fa', 'center');
+  drawText(name + ' ' + volts.toFixed(1) + ' V', cx, cy + 46, 14, aligned ? '#5affaa' : '#e6f4fa', 'center');
 }
 
 /* Menu widgets */
@@ -508,6 +513,25 @@ function drawGame() {
     }
 
     drawRoundRect(TRACK_X0, y - 8, TRACK_X1 - TRACK_X0, 16, 8, '#12303f', '#3b6b80');
+
+    const wiperPosX = posToX(lane.p);
+    ctx.save();
+    ctx.setLineDash([6, 10]);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = aligned ? 'rgba(90, 255, 170, 0.7)' : 'rgba(53, 224, 240, 0.55)';
+    ctx.lineDashOffset = spinAngle * (16 + voltsA * 4);
+    ctx.beginPath();
+    ctx.moveTo(wiperPosX, y);
+    ctx.lineTo(TRACK_X0, y);
+    ctx.stroke();
+
+    ctx.lineDashOffset = spinAngle * (16 + voltsB * 4);
+    ctx.beginPath();
+    ctx.moveTo(wiperPosX, y);
+    ctx.lineTo(TRACK_X1, y);
+    ctx.stroke();
+    ctx.restore();
+
     drawRoundRect(
       posToX(lane.target - lane.tol),
       y - 14,
@@ -572,8 +596,8 @@ function drawGame() {
     drawRoundRect(wiperX - 9, y - (compact ? 38 : 42), 18, 16, 4, aligned ? '#5affaa' : '#e6f4fa');
     ctx.globalAlpha = 1;
 
-    drawMotor(TRACK_X0 - 60, y, voltsA, 'A');
-    drawMotor(TRACK_X1 + 60, y, voltsB, 'B');
+    drawMotor(TRACK_X0 - 60, y, voltsA, 'A', aligned);
+    drawMotor(TRACK_X1 + 60, y, voltsB, 'B', aligned);
     drawText(
       'target A ' +
         (TOTAL_VOLTS * lane.target).toFixed(1) +
