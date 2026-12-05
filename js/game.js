@@ -444,6 +444,9 @@ function drawMenu() {
 
 function drawGame() {
   const levelDef = LEVELS[currentLevel];
+  const compact = lanes.length >= 3;
+  const barHalfH = compact ? 34 : 44;
+  const crackHalfH = compact ? 28 : 36;
 
   lanes.forEach((lane, idx) => {
     const y = lane.y;
@@ -452,7 +455,15 @@ function drawGame() {
     const aligned = Math.abs(lane.p - lane.target) < lane.tol;
 
     if (lanes.length > 1 && idx === selectedLane) {
-      drawRoundRect(TRACK_X0 - 96, y - 62, TRACK_X1 - TRACK_X0 + 192, 124, 12, null, '#35e0f0');
+      drawRoundRect(
+        TRACK_X0 - 96,
+        y - (compact ? 46 : 62),
+        TRACK_X1 - TRACK_X0 + 192,
+        compact ? 104 : 124,
+        12,
+        null,
+        '#35e0f0'
+      );
     }
 
     drawRoundRect(TRACK_X0, y - 8, TRACK_X1 - TRACK_X0, 16, 8, '#12303f', '#3b6b80');
@@ -483,11 +494,11 @@ function drawGame() {
       const barW = posToX(bar.p + bar.w / 2) - barX;
       ctx.globalAlpha = phase === 'cyan' ? 0.4 : 1;
       if (visible) {
-        drawRoundRect(barX, y - 44, barW, 88, 5, COLORS[phase]);
+        drawRoundRect(barX, y - barHalfH, barW, barHalfH * 2, 5, COLORS[phase]);
       }
       ctx.globalAlpha = 1;
       if (phase === 'cyan') {
-        drawRoundRect(barX, y - 44, barW, 88, 5, null, COLORS.cyan);
+        drawRoundRect(barX, y - barHalfH, barW, barHalfH * 2, 5, null, COLORS.cyan);
       }
     });
 
@@ -499,11 +510,11 @@ function drawGame() {
       ctx.shadowColor = '#bfefff';
       ctx.shadowBlur = active ? 14 : 0;
       ctx.beginPath();
-      ctx.moveTo(cx, y - 36);
-      ctx.lineTo(cx + 7, y - 18);
+      ctx.moveTo(cx, y - crackHalfH);
+      ctx.lineTo(cx + 7, y - crackHalfH * 0.5);
       ctx.lineTo(cx - 6, y - 4);
-      ctx.lineTo(cx + 6, y + 14);
-      ctx.lineTo(cx - 4, y + 36);
+      ctx.lineTo(cx + 6, y + crackHalfH * 0.4);
+      ctx.lineTo(cx - 4, y + crackHalfH);
       ctx.stroke();
       ctx.shadowBlur = 0;
     });
@@ -512,12 +523,12 @@ function drawGame() {
     ctx.strokeStyle = aligned ? '#5affaa' : '#ffffff';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(wiperX, y - 30);
+    ctx.moveTo(wiperX, y - (compact ? 26 : 30));
     ctx.lineTo(wiperX, y + 8);
     ctx.stroke();
 
     ctx.globalAlpha = invulnTime > 0 && Math.floor(elapsed * 14) % 2 ? 0.3 : 1;
-    drawRoundRect(wiperX - 9, y - 42, 18, 16, 4, aligned ? '#5affaa' : '#e6f4fa');
+    drawRoundRect(wiperX - 9, y - (compact ? 38 : 42), 18, 16, 4, aligned ? '#5affaa' : '#e6f4fa');
     ctx.globalAlpha = 1;
 
     drawMotor(TRACK_X0 - 60, y, voltsA, 'A');
@@ -531,7 +542,7 @@ function drawGame() {
         (TOTAL_VOLTS * lane.tol).toFixed(2) +
         ')',
       (TRACK_X0 + TRACK_X1) / 2,
-      y + 58,
+      y + (compact ? 50 : 58),
       13,
       aligned ? '#5affaa' : '#8ea6b6',
       'center'
