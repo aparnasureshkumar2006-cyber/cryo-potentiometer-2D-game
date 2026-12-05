@@ -23,12 +23,16 @@ const cfg = {
   prog: 0,
   bright: 100,
   sens: 100,
-  muted: false
+  muted: false,
+  stars: {},
+  bestTime: {}
 };
 
 try {
   Object.assign(cfg, JSON.parse(localStorage.getItem('g1253') || '{}'));
 } catch (e) {}
+if (!cfg.stars || typeof cfg.stars !== 'object') cfg.stars = {};
+if (!cfg.bestTime || typeof cfg.bestTime !== 'object') cfg.bestTime = {};
 
 function saveConfig() {
   try {
@@ -66,6 +70,8 @@ let isDragging = false;
 let dragGoal = 0;
 let spinAngle = 0;
 let loseMsg = '';
+let lastEarnedStars = 0;
+let lastClearSeconds = 0;
 
 const snow = Array.from({ length: 60 }, () => ({
   x: Math.random() * W,
@@ -198,7 +204,18 @@ function update(dt) {
   holdTime = allAligned ? holdTime + dt : Math.max(0, holdTime - dt * 2);
 
   if (screen === 'play' && holdTime >= levelDef.hold) {
+    let stars = 1;
+    if (integrity >= 70) stars = 2;
+    if (integrity === 100 && (!levelDef.time || timeLeft >= levelDef.time * 0.45)) stars = 3;
+    lastEarnedStars = stars;
+    lastClearSeconds = elapsed;
+
     cfg.prog = Math.max(cfg.prog, currentLevel + 1);
+    cfg.stars[currentLevel] = Math.max(cfg.stars[currentLevel] || 0, stars);
+    const prevBest = cfg.bestTime[currentLevel];
+    if (typeof prevBest !== 'number' || elapsed < prevBest) {
+      cfg.bestTime[currentLevel] = Number(elapsed.toFixed(1));
+    }
     saveConfig();
     screen = currentLevel === LEVELS.length - 1 ? 'done' : 'win';
     window.CryoAudio.playWinFanfare();
@@ -355,14 +372,29 @@ function drawLevelCard(idx, levelDef) {
     ctx.stroke();
     if (!twoRows) drawText('Locked', cx, y + 178, 13, '#ffb020', 'center');
   } else {
-    drawText(
-      idx < cfg.prog ? 'Cleared. Play again' : 'Play',
-      cx,
-      y + (twoRows ? 110 : 168),
-      14,
-      '#5affaa',
-      'center'
-    );
+    const earned = cfg.stars[idx] || 0;
+    const best = cfg.bestTime[idx];
+    if (earned > 0) {
+      const starStr = '★'.repeat(earned) + '☆'.repeat(3 - earned);
+      drawText(starStr, cx, y + (twoRows ? 100 : 148), 14, '#ffb020', 'center');
+      drawText(
+        typeof best === 'number' ? 'Best ' + best.toFixed(1) + ' s' : 'Cleared',
+        cx,
+        y + (twoRows ? 117 : 170),
+        12,
+        '#5affaa',
+        'center'
+      );
+    } else {
+      drawText(
+        idx < cfg.prog ? 'Cleared. Play again' : 'Play',
+        cx,
+        y + (twoRows ? 110 : 168),
+        14,
+        '#5affaa',
+        'center'
+      );
+    }
   }
 }
 
@@ -408,6 +440,8 @@ function drawMenu() {
       306,
       () => {
         cfg.prog = 0;
+        cfg.stars = {};
+        cfg.bestTime = {};
         saveConfig();
         menuNote = 'Progress reset. Only Level 1 is unlocked.';
       },
@@ -590,8 +624,19 @@ function drawGame() {
       lose: ['Valve failed', (loseMsg || 'Integrity depleted.') + ' Space or tap: retry. Esc: levels'],
       done: ['All vaults complete', 'Space or tap: level menu. R: replay from Level 1']
     }[screen];
-    drawText(messages[0], W / 2, 200, 32, screen === 'lose' ? '#ff4757' : '#5affaa', 'center');
-    drawText(messages[1], W / 2, 245, 16, '#e6f4fa', 'center');
+    drawText(messages[0], W / 2, 185, 32, screen === 'lose' ? '#ff4757' : '#5affaa', 'center');
+    if (screen === 'win' || screen === 'done') {
+      const starStr = '★'.repeat(lastEarnedStars) + '☆'.repeat(3 - lastEarnedStars);
+      drawText(
+        starStr + '   Time: ' + lastClearSeconds.toFixed(1) + ' s   Integrity: ' + Math.round(integrity) + '%',
+        W / 2,
+        220,
+        16,
+        '#ffb020',
+        'center'
+      );
+    }
+    drawText(messages[1], W / 2, 255, 16, '#e6f4fa', 'center');
   }
 }
 
