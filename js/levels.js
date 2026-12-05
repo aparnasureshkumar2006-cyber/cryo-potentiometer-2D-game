@@ -1,0 +1,60 @@
+'use strict';
+
+window.CRYO_LEVELS = [
+  {
+    name: 'Level 1: Tutorial Vault',
+    hold: 1.2,
+    cyc: [2.4, 0.9, 1.8],
+    cc: [1.8, 1.2],
+    delay: 6,
+    time: 0,
+    lanes: [
+      {
+        y: 240,
+        start: 0.12,
+        target: 0.65,
+        tol: 0.04,
+        bars: [{ p: 0.38, w: 0.05, o: 0 }],
+        cr: [{ p: 0.52, o: 0 }]
+      }
+    ]
+  },
+  {
+    name: 'Level 2: Split-Lane Vault',
+    hold: 1.8,
+    cyc: [1.5, 0.6, 1.3],
+    cc: [1.0, 1.1],
+    delay: 0,
+    time: 70,
+    lanes: [
+      {
+        y: 170,
+        start: 0.88,
+        target: 0.3,
+        tol: 0.028,
+        bars: [
+          { p: 0.6, w: 0.05, o: 0 },
+          { p: 0.42, w: 0.045, o: 1.6 }
+        ],
+        cr: [
+          { p: 0.5, o: 0.5 },
+          { p: 0.2, o: 1.2 }
+        ]
+      },
+      {
+        y: 320,
+        start: 0.1,
+        target: 0.72,
+        tol: 0.028,
+        bars: [
+          { p: 0.35, w: 0.05, o: 0.8 },
+          { p: 0.58, w: 0.045, o: 2.2 }
+        ],
+        cr: [
+          { p: 0.46, o: 1.2 },
+          { p: 0.66, o: 0 }
+        ]
+      }
+    ]
+  }
+];
