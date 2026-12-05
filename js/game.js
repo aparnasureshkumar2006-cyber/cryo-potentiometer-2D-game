@@ -289,15 +289,30 @@ function setSliderFromX(item, qx) {
 }
 
 function drawLevelCard(idx, levelDef) {
-  const cx = W / 2 + (idx - (LEVELS.length - 1) / 2) * 300;
+  const twoRows = LEVELS.length > 3;
+  const cols = 3;
+  const row = twoRows ? Math.floor(idx / cols) : 0;
+  const col = twoRows ? idx % cols : idx;
+  const itemsInRow = twoRows
+    ? row === 0
+      ? Math.min(cols, LEVELS.length)
+      : LEVELS.length - cols
+    : LEVELS.length;
+
+  const cardW = 226;
+  const cardH = twoRows ? 128 : 195;
+  const gapX = 20;
+  const cx = W / 2 + (col - (itemsInRow - 1) / 2) * (cardW + gapX);
+  const y = twoRows ? 92 + row * (cardH + 16) : 130;
+
   const locked = idx > cfg.prog;
   const focused = uiItems.length === focusIndex;
 
   uiItems.push({
-    x: cx - 135,
-    y: 130,
-    w: 270,
-    h: 200,
+    x: cx - cardW / 2,
+    y,
+    w: cardW,
+    h: cardH,
     fn() {
       if (locked) {
         menuNote = 'Clear Level ' + idx + ' to unlock this vault.';
@@ -308,40 +323,48 @@ function drawLevelCard(idx, levelDef) {
   });
 
   drawRoundRect(
-    cx - 135,
-    130,
-    270,
-    200,
+    cx - cardW / 2,
+    y,
+    cardW,
+    cardH,
     14,
     focused ? '#12485a' : '#0e2735',
     focused ? '#35e0f0' : locked ? '#2a3f4d' : '#3b6b80'
   );
 
   ctx.globalAlpha = locked ? 0.45 : 1;
-  drawText('Level ' + (idx + 1), cx, 185, 28, '#e6f4fa', 'center');
-  drawText(levelDef.name.split(': ')[1], cx, 215, 16, '#9fe8f2', 'center');
+  drawText('Level ' + (idx + 1), cx, y + (twoRows ? 34 : 52), twoRows ? 22 : 26, '#e6f4fa', 'center');
+  drawText(levelDef.name.split(': ')[1], cx, y + (twoRows ? 58 : 82), 14, '#9fe8f2', 'center');
   drawText(
     levelDef.lanes.length +
       (levelDef.lanes.length > 1 ? ' lanes' : ' lane') +
       (levelDef.time ? ', ' + levelDef.time + ' s limit' : ', no timer'),
     cx,
-    242,
-    14,
+    y + (twoRows ? 80 : 108),
+    13,
     '#8ea6b6',
     'center'
   );
   ctx.globalAlpha = 1;
 
   if (locked) {
-    drawRoundRect(cx - 16, 272, 32, 26, 4, '#ffb020');
+    const lockY = y + (twoRows ? 92 : 140);
+    drawRoundRect(cx - 12, lockY, 24, 18, 4, '#ffb020');
     ctx.strokeStyle = '#ffb020';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(cx, 272, 10, Math.PI, 0);
+    ctx.arc(cx, lockY, 8, Math.PI, 0);
     ctx.stroke();
-    drawText('Locked', cx, 322, 14, '#ffb020', 'center');
+    if (!twoRows) drawText('Locked', cx, y + 178, 13, '#ffb020', 'center');
   } else {
-    drawText(idx < cfg.prog ? 'Cleared. Play again' : 'Play', cx, 305, 16, '#5affaa', 'center');
+    drawText(
+      idx < cfg.prog ? 'Cleared. Play again' : 'Play',
+      cx,
+      y + (twoRows ? 110 : 168),
+      14,
+      '#5affaa',
+      'center'
+    );
   }
 }
 
@@ -361,9 +384,10 @@ function drawMenu() {
     drawButton('Settings', W / 2, 247, () => go('settings'));
     drawButton('Exit', W / 2, 309, exitGame);
   } else if (screen === 'levels') {
-    drawText('Select a vault', W / 2, 90, 30, '#e6f4fa', 'center');
+    const twoRows = LEVELS.length > 3;
+    drawText('Select a vault', W / 2, twoRows ? 64 : 90, 28, '#e6f4fa', 'center');
     LEVELS.forEach((levelDef, idx) => drawLevelCard(idx, levelDef));
-    drawButton('Back', W / 2, 365, () => go('main'), 160, 42);
+    drawButton('Back', W / 2, twoRows ? 378 : 365, () => go('main'), 160, 40);
   } else if (screen === 'settings') {
     drawText('Settings', W / 2, 85, 30, '#e6f4fa', 'center');
     drawSlider('Brightness', 150, 'bright', 50, 150, 5, (v) => v + '%');
