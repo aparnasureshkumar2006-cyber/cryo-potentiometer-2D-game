@@ -42,6 +42,7 @@ function applyBrightness() {
 
 function syncMuteButton() {
   document.getElementById('mt').textContent = 'Sound: ' + (cfg.muted ? 'off' : 'on');
+  window.CryoAudio.setMuted(cfg.muted);
 }
 
 let currentLevel = 0;
@@ -51,7 +52,6 @@ let uiItems = [];
 let activeSlider = null;
 let menuNote = '';
 let paused = false;
-let audioCtx = null;
 
 let lanes = [];
 let selectedLane = 0;
@@ -75,23 +75,6 @@ const snow = Array.from({ length: 60 }, () => ({
 
 const posToX = (p) => TRACK_X0 + p * (TRACK_X1 - TRACK_X0);
 
-function beep(freq, duration, type) {
-  if (cfg.muted) return;
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type || 'sine';
-    osc.frequency.value = freq;
-    gain.gain.value = 0.06;
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + duration);
-  } catch (e) {}
-}
-
 function go(nextScreen) {
   screen = nextScreen;
   focusIndex = 0;
@@ -103,7 +86,7 @@ function go(nextScreen) {
 function startLevel(index) {
   currentLevel = index;
   const levelDef = LEVELS[index];
-  lanes = levelDef.lanes.map((lane) => ({ ...lane, p: lane.start }));
+  lanes = levelDef.lanes.map((lane) => ({ ...lane, p: lane.start, wasAligned: false }));
   selectedLane = 0;
   elapsed = 0;
   holdTime = 0;
@@ -138,7 +121,7 @@ function applyHit(damage) {
   integrity -= damage;
   invulnTime = 1;
   flashAlpha = 0.35;
-  beep(140, 0.25, 'sawtooth');
+  window.CryoAudio.playHit();
   if (integrity <= 0) {
     integrity = 0;
     screen = 'lose';
@@ -199,6 +182,12 @@ function update(dt) {
         applyHit(15);
       }
     });
+
+    const nowAligned = Math.abs(lane.p - lane.target) < lane.tol;
+    if (nowAligned && !lane.wasAligned) {
+      window.CryoAudio.playLockChime();
+    }
+    lane.wasAligned = nowAligned;
   });
 
   if (screen === 'lose' && !loseMsg) {
@@ -214,7 +203,7 @@ function update(dt) {
       saveConfig();
     }
     screen = currentLevel === LEVELS.length - 1 ? 'done' : 'win';
-    beep(660, 0.45);
+    window.CryoAudio.playWinFanfare();
   }
 }
 
@@ -641,7 +630,10 @@ addEventListener('keydown', (e) => {
         saveConfig();
       }
     } else if (k === 'Enter' || k === ' ') {
-      if (item) item.fn();
+      if (item) {
+        window.CryoAudio.playClick();
+        item.fn();
+      }
     } else if (k === 'Escape') {
       saveConfig();
       go('main');
@@ -665,7 +657,10 @@ addEventListener('keydown', (e) => {
     (k === 'Tab' || k === 'ArrowDown' || k === 'ArrowUp' || k === 'w' || k === 's')
   ) {
     e.preventDefault();
-    selectedLane = (selectedLane + 1) % lanes.length;
+    if (lanes.length > 1) {
+      selectedLane = (selectedLane + 1) % lanes.length;
+      window.CryoAudio.playLaneSwitch();
+    }
   } else if (k.startsWith('Arrow')) {
     e.preventDefault();
   }
