@@ -104,6 +104,7 @@ function startLevel(index) {
   screen = 'play';
   paused = false;
   isDragging = false;
+  window.CryoParticles.clear();
 }
 
 function getBarrierPhase(barrier, levelDef) {
@@ -122,12 +123,15 @@ function isCrackActive(crack, levelDef) {
   return (elapsed + crack.o) % total >= offDur;
 }
 
-function applyHit(damage) {
+function applyHit(damage, hitX, hitY, particleColor) {
   if (invulnTime > 0) return;
   integrity -= damage;
   invulnTime = 1;
   flashAlpha = 0.35;
   window.CryoAudio.playHit();
+  if (typeof hitX === 'number' && typeof hitY === 'number') {
+    window.CryoParticles.spawn(hitX, hitY, particleColor || '#ff4757', 16, 120);
+  }
   if (integrity <= 0) {
     integrity = 0;
     screen = 'lose';
@@ -136,6 +140,7 @@ function applyHit(damage) {
 
 function update(dt) {
   spinAngle += dt;
+  window.CryoParticles.update(dt);
   if (screen !== 'play' || paused) return;
 
   const levelDef = LEVELS[currentLevel];
@@ -176,7 +181,7 @@ function update(dt) {
           nextPos = maxEdge;
         } else {
           nextPos = oldPos - minEdge < maxEdge - oldPos ? minEdge : maxEdge;
-          applyHit(12);
+          applyHit(12, posToX(nextPos), lane.y, '#ff4757');
         }
       }
     });
@@ -185,13 +190,14 @@ function update(dt) {
 
     lane.cr.forEach((crack) => {
       if (isCrackActive(crack, levelDef) && Math.abs(lane.p - crack.p) < 0.022) {
-        applyHit(15);
+        applyHit(15, posToX(crack.p), lane.y, '#bfefff');
       }
     });
 
     const nowAligned = Math.abs(lane.p - lane.target) < lane.tol;
     if (nowAligned && !lane.wasAligned) {
       window.CryoAudio.playLockChime();
+      window.CryoParticles.spawn(posToX(lane.p), lane.y - 24, '#5affaa', 12, 75);
     }
     lane.wasAligned = nowAligned;
   });
@@ -219,6 +225,9 @@ function update(dt) {
     saveConfig();
     screen = currentLevel === LEVELS.length - 1 ? 'done' : 'win';
     window.CryoAudio.playWinFanfare();
+    lanes.forEach((lane) => {
+      window.CryoParticles.spawn(posToX(lane.p), lane.y, '#5affaa', 18, 130);
+    });
   }
 }
 
@@ -608,6 +617,8 @@ function drawGame() {
     ctx.fillStyle = 'rgba(255, 255, 255, ' + flashAlpha + ')';
     ctx.fillRect(0, 0, W, H);
   }
+
+  window.CryoParticles.draw(ctx);
 
   if (paused) {
     ctx.fillStyle = 'rgba(4, 9, 14, 0.8)';
